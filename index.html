@@ -15,6 +15,7 @@
 <link rel="icon" type="image/png" href="/icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <style>
 :root{--bg:#F7F7F5;--card:#fff;--ink:#222;--mute:#6A6A66;--line:#DDDDD8;--acc:#2F6F5E;--on:#fff;--inc:#2E7D5B;--exp:#B3402F;--warn:#C28A1E;color-scheme:light}
@@ -104,6 +105,12 @@ header[hidden]{display:none}
 nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px}
 .fab{left:auto;right:max(16px,calc(50% - 344px));bottom:calc(70px + env(safe-area-inset-bottom));width:58px;height:58px;min-height:58px;padding:0;border-radius:50%;display:grid;place-items:center;background:#C6F07E;border:0;box-shadow:0 6px 16px rgba(0,0,0,.28);z-index:8}
 nav{z-index:7;box-shadow:0 -2px 10px rgba(0,0,0,.06)}nav button{min-width:0;white-space:nowrap}nav button svg{flex:none}
+#auth{position:fixed;inset:0;z-index:30;background:#111310;display:grid;place-items:center;padding:20px;color:#F3F5F0;--card:#1D201C;--ink:#F3F5F0;--mute:#9AA095;--line:#2A2E28;--acc:#C6F07E;--on:#14170F}#auth[hidden]{display:none}
+.ab{width:100%;max-width:380px;display:grid;gap:10px}.ab h1{margin:0;font-size:28px}.ab p{margin:0}
+#t2{max-width:720px;margin:0 auto}.cols{display:block}
+@media (min-width:1000px){.w{max-width:1180px}nav div{max-width:1180px}.fab{right:max(16px,calc(50% - 574px))}
+ .cols{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start}.ch{height:280px}
+ body.home .w{max-width:760px}body.home nav div{max-width:760px}body.home .fab{right:max(16px,calc(50% - 364px))}}
 </style>
 </head>
 <body>
@@ -136,20 +143,24 @@ nav{z-index:7;box-shadow:0 -2px 10px rgba(0,0,0,.06)}nav button{min-width:0;whit
   <div class="k" id="pl" style="margin-top:12px"></div>
   <div class="two"><div><span class="k">Ingresos</span><b class="inc" id="pi"></b></div><div><span class="k">Egresos</span><b class="exp" id="pe"></b></div></div>
   <div class="k" style="margin-top:8px">Balance del periodo: <b id="pb"></b></div>
+  <div class="cols"><div>
   <h2>Detalle</h2>
   <div class="k" id="hl"></div>
   <div class="tools"><input id="q" placeholder="Buscar por nota o categoría" aria-label="Buscar"><select id="ft" aria-label="Tipo"><option value="">Ingresos y egresos</option><option value="ingreso">Solo ingresos</option><option value="egreso">Solo egresos</option></select><select id="fc" aria-label="Categoría"></select></div>
   <div id="h"></div>
+  </div><div>
   <h2>Resumen por mes</h2>
   <table><thead><tr><th>Mes</th><th>Ingresos</th><th>Egresos</th><th>Balance</th></tr></thead><tbody id="tb"></tbody></table>
   <h2>Gráficos</h2>
   <div class="ch"><canvas id="c1"></canvas></div>
   <div class="ch" style="margin-top:10px"><canvas id="c2"></canvas></div>
   <p class="k" id="cm"></p>
+  </div></div>
 </section>
 
 <!-- MÁS: metas, presupuestos, fijos y respaldo (plegables) -->
 <section id="t2" hidden>
+<details id="acct" hidden><summary>Cuenta y sincronización</summary><p class="k" id="am" aria-live="polite"></p><div class="frm"><button data-a="sync">Sincronizar ahora</button><button data-a="logout">Cerrar sesión</button></div></details>
 <details><summary>Metas de ahorro</summary>
   <form id="gf" class="frm"><input id="gn" placeholder="Nombre de la meta" required maxlength="40"><div class="frm g2" style="margin:0"><input id="gt" inputmode="decimal" placeholder="Monto objetivo" required><input id="gd" type="date" aria-label="Fecha límite (opcional)"></div><button class="p">Crear meta en <span class="cn"></span></button></form>
   <div id="gl"></div>
@@ -175,6 +186,7 @@ nav{z-index:7;box-shadow:0 -2px 10px rgba(0,0,0,.06)}nav button{min-width:0;whit
 <button class="fab p" data-a="new" aria-label="Nuevo movimiento"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#14170F" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <nav><div><button data-a="tab" data-v="0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9H4z"/></svg>Inicio</button><button data-a="tab" data-v="1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h14"/></svg>Movimientos</button><button data-a="tab" data-v="2"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z"/></svg>Más</button></div></nav>
 <div class="ov" id="ov" hidden><div class="sh" id="sh" role="dialog" aria-modal="true" aria-label="Movimiento"></div></div>
+<div id="auth" hidden><div class="ab"><h1>My Bank</h1><p class="k">Entra con tu correo para ver tus datos en todos tus dispositivos.</p><input id="ae" type="email" autocomplete="username" placeholder="Correo" aria-label="Correo"><input id="ap" type="password" autocomplete="current-password" placeholder="Contraseña (mínimo 6)" aria-label="Contraseña"><div class="act"><button class="p" data-a="login">Entrar</button><button data-a="signup">Crear cuenta</button></div><p class="k" id="aer" aria-live="polite"></p></div></div>
 <div id="toast" role="status"></div>
 
 <script>
@@ -184,7 +196,7 @@ let S;try{S={...JSON.parse(JSON.stringify(DEF)),...JSON.parse(localStorage.getIt
 function migrate(){if(S.cur!=='VES')S.cur='USD';['tx','goals','fixed'].forEach(k=>S[k].forEach(x=>{if(x.cur!=='VES')x.cur='USD'}));
   const b={};Object.keys(S.budgets).forEach(k=>b[/^(USD|VES):/.test(k)?k:'USD:'+k]=S.budgets[k]);S.budgets=b}
 migrate();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('No se pudo guardar')}};
+const save=()=>{S.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('No se pudo guardar')}cloudPush()};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const p2=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
 const today=()=>iso(new Date()),ago=n=>iso(new Date(Date.now()-n*864e5));
@@ -224,7 +236,7 @@ function tot(c){return S.accounts.filter(a=>a.cur===c).reduce((s,a)=>s+a.open,0)
 function totalBal(){const r=S.rate||0,u=tot('USD'),b=tot('VES');
   {const s=r>0?(S.cur==='USD'?fm(u+b/r,'USD'):fm(b+u*r,'VES')):fm(tot(S.cur)),i=s.lastIndexOf(',');$('#bt').innerHTML=s.slice(0,i)+'<span class="dec">'+s.slice(i)+'</span>'}
   $('#rt').textContent=r>0?(S.rateManual?'Tasa manual':'Tasa BCV')+': 1 $ = '+nf.format(r)+' Bs'+(!S.rateManual&&S.bcvDate?' · '+S.bcvDate.slice(0,10).split('-').reverse().join('/'):'')+' · cambiar':'Pon la tasa del dólar para sumar tus dos monedas'}
-async function loadRate(){try{const d=await (await fetch('/api/tasas')).json(),v=d&&d.bcv&&d.bcv.valor;if(!(v>0))return;S.bcv=v;S.bcvDate=d.bcv.actualizado||'';if(!S.rateManual)S.rate=v;save();render()}catch(e){}}
+async function loadRate(){try{const d=await (await fetch('/api/tasas')).json(),v=d&&d.bcv&&d.bcv.valor;if(!(v>0))return;S.bcv=v;S.bcvDate=d.bcv.actualizado||'';if(!S.rateManual)S.rate=v;lsave();render()}catch(e){}}
 const lastT={};
 function countUp(){const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;document.querySelectorAll('#bal2 .cv').forEach(el=>{const c=el.dataset.c,to=+el.dataset.t,from=lastT[c]===undefined?0:lastT[c];lastT[c]=to;if(rm||from===to)return;const t0=performance.now();(function f(n){const p=Math.min(1,(n-t0)/650),e=1-Math.pow(1-p,3);el.textContent=fm(from+(to-from)*e,c);if(p<1)requestAnimationFrame(f)})(t0)})}
 const accName=t=>(S.accounts.find(a=>a.id===t.acc)||{}).name||'';
@@ -258,8 +270,8 @@ function charts(all,l){if(!window.Chart){$('#cm').textContent='Sin internet no s
   c2&&c2.destroy();$('#cm').textContent=k.length?'':'Sin egresos en este periodo.';
   c2=new Chart($('#c2'),{type:'doughnut',data:{labels:k,datasets:[{data:k.map(x=>by[x]),backgroundColor:['#2F6F5E','#B3402F','#C28A1E','#5B7FA6','#8A6FA0','#7C8F5A','#C07A56','#777A74'],borderColor:g('--card')}]},options:{responsive:true,maintainAspectRatio:false,cutout:'62%',plugins:{legend:{position:'right',labels:{color:g('--ink')}},tooltip:{callbacks:{label:c=>c.label+': '+fm(c.raw)+' ('+Math.round(c.raw/tot*100)+'%)'}}}}})}
 
-let dcb=null;
-function dlg(title,o){sh=null;dcb=o.cb;$('#sh').innerHTML=`<h2>${esc(title)}</h2>${o.msg?`<p class="k">${esc(o.msg)}</p>`:''}${o.input!==undefined?`<input id="di2" value="${esc(o.input)}"${o.num?' inputmode="decimal"':''} aria-label="${esc(title)}">`:''}<div class="act"><button class="p" data-a="dok">${o.ok||'Aceptar'}</button><button data-a="s" data-k="close">Cancelar</button></div>`;$('#ov').hidden=false;const i=$('#di2');if(i)i.focus()}
+let dcb=null,dncb=null;
+function dlg(title,o){sh=null;dcb=o.cb;dncb=o.ncb||null;$('#sh').innerHTML=`<h2>${esc(title)}</h2>${o.msg?`<p class="k">${esc(o.msg)}</p>`:''}${o.input!==undefined?`<input id="di2" value="${esc(o.input)}"${o.num?' inputmode="decimal"':''} aria-label="${esc(title)}">`:''}<div class="act"><button class="p" data-a="dok">${o.ok||'Aceptar'}</button><button data-a="dno">${o.no||'Cancelar'}</button></div>`;$('#ov').hidden=false;const i=$('#di2');if(i)i.focus()}
 /* Hoja de nuevo movimiento / edición */
 function openSheet(id){const t=id&&S.tx.find(x=>x.id===id);
   sh=t?{...t,o:false}:{id:null,type:'egreso',cur:S.cur,cat:null,amount:'',note:'',date:today(),o:false,acc:null};
@@ -306,7 +318,11 @@ $('#xf').onsubmit=e=>{e.preventDefault();const a=num($('#xa').value);if(!(a>0))r
 /* Acciones */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
   if(a==='s')return sheetAct(b.dataset.k,v);
-  if(a==='dok'){const i=$('#di2'),cb=dcb;$('#ov').hidden=true;if(cb)cb(i?i.value:null);return}
+  if(a==='dno'){const f=dncb;dncb=null;$('#ov').hidden=true;if(f)f();return}
+  if(a==='login'||a==='signup')return cloudAuth(a);
+  if(a==='logout'){if(sb)sb.auth.signOut();return}
+  if(a==='sync'){cloudPull();return}
+  if(a==='dok'){dncb=null;const i=$('#di2'),cb=dcb;$('#ov').hidden=true;if(cb)cb(i?i.value:null);return}
   if(a==='tab')tab=+v;else if(a==='cur')S.cur=v;else if(a==='per')P=v;
   else if(a==='mm'){const d=new Date(+M.slice(0,4),+M.slice(5)-1+ +v,1);M=iso(d).slice(0,7)}
   else if(a==='gm'){P='month';M=v}
@@ -328,7 +344,80 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   else if(a==='ij'){let d;try{d=JSON.parse($("#bk").value);if(!Array.isArray(d.tx))throw 0}catch(x){return $('#bm').textContent='El texto no es una copia válida. Pega la copia completa arriba.'}return dlg('Restaurar copia',{msg:'Esto reemplaza tus datos actuales.',ok:'Restaurar',cb:()=>{S={...JSON.parse(JSON.stringify(DEF)),...d};migrate();save();render();toast('Copia restaurada')}})}
   else if(a==='ec'){const q=s=>'"'+String(s).replace(/"/g,'""')+'"',r=cur().filter(t=>t.date.startsWith(M)).sort((x,y)=>x.date<y.date?-1:1).map(t=>[t.date,t.type,t.cat,t.amount.toFixed(2),S.cur,t.note].map(q).join(','));$("#bk").value=['Fecha,Tipo,Categoría,Monto,Moneda,Nota',...r].join('\n');$("#bk").select();$('#bm').textContent='Reporte de '+mname(M)+' listo: cópialo y pégalo en una hoja de cálculo.';return}
   save();render();if(a==='tab')scrollTo(0,0)});
+/* ===== Nube (Supabase): inicio de sesión y sincronización entre dispositivos ===== */
+/* MAÑANA: pega aquí el Project URL y la clave pública (anon/publishable). Si están vacíos, la app funciona solo local. */
+const SB_URL='',SB_KEY='';
+let sb=null,user=null,pushT=null,pulling=false;
+const cloudOn=()=>!!(SB_URL&&SB_KEY&&window.supabase);
+const lsave=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const hasData=()=>S.tx.length||S.goals.length||S.fixed.length;
+function cstat(m){const e=$('#am');if(e)e.textContent=(user?user.email+' · ':'')+m}
+function authUI(){$('#auth').hidden=!sb||!!user;if(!user&&sb)cstat('')}
+function cloudInit(){
+  if(!cloudOn())return;
+  try{sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}})}catch(e){sb=null;return}
+  $('#acct').hidden=false;
+  sb.auth.onAuthStateChange((ev,ses)=>{setTimeout(()=>{user=ses?ses.user:null;authUI();if(user)cloudPull()},0)});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)cloudPull()});
+  addEventListener('online',()=>cloudPull());
+  $('#ap').addEventListener('keydown',e=>{if(e.key==='Enter')cloudAuth('login')});
+}
+async function cloudAuth(m){
+  const e=$('#ae').value.trim(),p=$('#ap').value,er=$('#aer');
+  if(!e||p.length<6){er.textContent='Escribe tu correo y una contraseña de 6 o más caracteres.';return}
+  er.textContent='Un momento…';
+  try{
+    const r=m==='login'?await sb.auth.signInWithPassword({email:e,password:p}):await sb.auth.signUp({email:e,password:p});
+    if(r.error){er.textContent=r.error.message;return}
+    er.textContent=(m==='signup'&&!r.data.session)?'Cuenta creada. Revisa tu correo para confirmarla y luego entra.':''
+  }catch(x){er.textContent='No se pudo conectar. Revisa tu internet.'}
+}
+function adopt(r){S={...JSON.parse(JSON.stringify(DEF)),...r,linked:user.id,base:r.ts||0};migrate();lsave();render();cstat('Sincronizado')}
+function mergeIn(r){
+  const u=(a,b)=>{const m=new Map((a||[]).map(x=>[x.id,x]));(b||[]).forEach(x=>m.set(x.id,x));return[...m.values()]};
+  S={...JSON.parse(JSON.stringify(DEF)),...r,tx:u(r.tx,S.tx),goals:u(r.goals,S.goals),fixed:u(r.fixed,S.fixed),linked:user.id};migrate()}
+async function cloudPull(){
+  if(!sb||!user||pulling)return;pulling=true;
+  try{
+    const {data,error}=await sb.from('user_data').select('data').eq('user_id',user.id).maybeSingle();
+    if(error)throw error;
+    const r=data&&data.data;
+    if(!r||!Array.isArray(r.tx)){await cloudPush(true);return}
+    const rts=r.ts||0,base=S.base||0,dirty=(S.ts||0)>base;
+    if(S.linked!==user.id){
+      if(!hasData()){adopt(r);return}
+      if(rts===(S.ts||0)){S.linked=user.id;S.base=rts;lsave();cstat('Sincronizado');return}
+      dlg('Datos en la cuenta y en este dispositivo',{msg:'Los dos tienen información. ¿Cuál conservar? La otra se reemplaza.',ok:'Los de la cuenta',no:'Los de este dispositivo',
+        cb:()=>adopt(r),ncb:()=>{S.linked=user.id;S.base=rts;save()}});
+      return}
+    if(rts>base){if(dirty)await cloudPush(true);else adopt(r)}
+    else if(dirty)await cloudPush(true);
+    else cstat('Sincronizado')
+  }catch(e){cstat('Sin conexión. Se sincroniza al volver el internet')}
+  finally{pulling=false}
+}
+function cloudPush(now){
+  if(!sb||!user)return Promise.resolve();
+  clearTimeout(pushT);
+  const run=async()=>{
+    try{
+      const {data:row,error:e0}=await sb.from('user_data').select('rts:data->>ts').eq('user_id',user.id).maybeSingle();
+      if(e0)throw e0;
+      const rts=row?Number(row.rts)||0:0;
+      if(rts>(S.base||0)){ /* otro dispositivo guardó antes: juntamos los cambios */
+        const {data:f,error:e1}=await sb.from('user_data').select('data').eq('user_id',user.id).single();
+        if(e1)throw e1;mergeIn(f.data);S.ts=Date.now();render()}
+      const p={...S};delete p.base;delete p.linked;
+      const {error}=await sb.from('user_data').upsert({user_id:user.id,data:p,updated_at:new Date().toISOString()});
+      if(error)throw error;
+      S.base=S.ts;S.linked=user.id;lsave();cstat('Sincronizado')
+    }catch(e){cstat('Sin conexión. Se sincroniza al volver el internet')}};
+  if(now)return run();
+  pushT=setTimeout(run,1200);return Promise.resolve()
+}
+
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+cloudInit();
 render();loadRate();setInterval(loadRate,300000);
 </script>
 </body>
