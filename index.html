@@ -346,7 +346,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   save();render();if(a==='tab')scrollTo(0,0)});
 /* ===== Nube (Supabase): inicio de sesión y sincronización entre dispositivos ===== */
 /* MAÑANA: pega aquí el Project URL y la clave pública (anon/publishable). Si están vacíos, la app funciona solo local. */
-const SB_URL='',SB_KEY='';
+const SB_URL='https://qhgbfdweuzyzwgciynmv.supabase.co',SB_KEY='sb_publishable_oJ4D_6oOxgcZnirV-Kec8A_ftwLMuBy';
 let sb=null,user=null,pushT=null,pulling=false;
 const cloudOn=()=>!!(SB_URL&&SB_KEY&&window.supabase);
 const lsave=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
