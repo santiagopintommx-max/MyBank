@@ -186,7 +186,7 @@ nav{z-index:7;box-shadow:0 -2px 10px rgba(0,0,0,.06)}nav button{min-width:0;whit
 <button class="fab p" data-a="new" aria-label="Nuevo movimiento"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#14170F" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <nav><div><button data-a="tab" data-v="0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9H4z"/></svg>Inicio</button><button data-a="tab" data-v="1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h14"/></svg>Movimientos</button><button data-a="tab" data-v="2"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z"/></svg>Más</button></div></nav>
 <div class="ov" id="ov" hidden><div class="sh" id="sh" role="dialog" aria-modal="true" aria-label="Movimiento"></div></div>
-<div id="auth" hidden><div class="ab"><h1>My Bank</h1><p class="k">Entra con tu correo para ver tus datos en todos tus dispositivos.</p><input id="ae" type="email" autocomplete="username" placeholder="Correo" aria-label="Correo"><input id="ap" type="password" autocomplete="current-password" placeholder="Contraseña (mínimo 6)" aria-label="Contraseña"><p class="k" id="aer" aria-live="polite" style="min-height:22px;font-weight:600"></p><div class="act"><button class="p" data-a="login">Entrar</button><button data-a="signup">Crear cuenta</button></div></div></div>
+<div id="auth" hidden><div class="ab"><h1>My Bank</h1><p class="k">Entra con tu correo para ver tus datos en todos tus dispositivos.</p><input id="auth-email" type="email" autocomplete="username" placeholder="Correo" aria-label="Correo"><input id="auth-pass" type="password" autocomplete="current-password" placeholder="Contraseña (mínimo 6)" aria-label="Contraseña"><p class="k" id="aer" aria-live="polite" style="min-height:22px;font-weight:600"></p><div class="act"><button class="p" data-a="login">Entrar</button><button data-a="signup">Crear cuenta</button></div></div></div>
 <div id="toast" role="status"></div>
 
 <script>
@@ -360,11 +360,11 @@ function cloudInit(){
   sb.auth.onAuthStateChange((ev,ses)=>{setTimeout(()=>{user=ses?ses.user:null;authUI();if(user)cloudPull()},0)});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)cloudPull()});
   addEventListener('online',()=>cloudPull());
-  $('#ap').addEventListener('keydown',e=>{if(e.key==='Enter')cloudAuth('login')});
+  $('#auth-pass').addEventListener('keydown',e=>{if(e.key==='Enter')cloudAuth('login')});
 }
 async function cloudAuth(m){
   const er=$('#aer');if(!sb){er.textContent='La conexión con la nube no está lista. Recarga la página.';return}
-  const e=$('#ae').value.trim(),p=$('#ap').value;
+  const e=$('#auth-email').value.trim(),p=$('#auth-pass').value;
   if(!e||p.length<6){er.textContent='Escribe tu correo y una contraseña de 6 o más caracteres.';return}
   er.textContent='Un momento…';
   try{
