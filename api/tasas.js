@@ -35,6 +35,7 @@ module.exports = async (req, res) => {
     tasaBcv("https://ve.dolarapi.com/v1/euros"),
     tasaParalelo()
   ]);
-  res.setHeader("Cache-Control", "s-maxage=300, stale-while-revalidate");
+  const fresh = req.query && req.query.fresh !== undefined; // botón de recargar: sin caché
+  res.setHeader("Cache-Control", fresh ? "no-store" : "s-maxage=300, stale-while-revalidate");
   res.status(200).json({ bcv, bcvEur, paralelo });
 };

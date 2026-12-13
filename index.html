@@ -115,6 +115,14 @@ nav{z-index:7;box-shadow:0 -2px 10px rgba(0,0,0,.06)}nav button{min-width:0;whit
 #lock{display:none;position:fixed;inset:0;z-index:40;background:#111310;color:#F3F5F0;place-items:center;padding:20px}html.locked #lock{display:grid}html.locked body{overflow:hidden}
 .lkw{width:100%;max-width:320px;display:grid;gap:18px;justify-items:center}#lkd{display:flex;gap:14px;height:16px}#lkd i{width:14px;height:14px;border-radius:50%;border:2px solid #9AA095}#lkd i.f{background:#C6F07E;border-color:#C6F07E}
 .pad{display:grid;grid-template-columns:repeat(3,72px);gap:14px}.pad button{width:72px;height:72px;min-height:72px;border-radius:50%;background:#1D201C;border:0;color:#F3F5F0;font-size:26px;font-weight:600;padding:0}.pad button[hidden]{display:block;visibility:hidden}
+.curb{display:flex;align-items:center;justify-content:center;gap:8px;min-width:92px;padding:0 16px;border-radius:22px;font-weight:700;background:var(--acc);border-color:var(--acc);color:var(--on)}
+.home .curb{background:#C6F07E;border-color:#C6F07E;color:#14170F}.hh .curb{min-width:96px}
+.home #rt{font-size:12px;font-weight:500;color:var(--mute);opacity:.75;min-height:28px;margin-top:2px;letter-spacing:.01em}
+.rr{display:flex;align-items:center;gap:2px}.rfb{min-width:34px;min-height:28px;padding:0;display:grid;place-items:center;color:var(--mute);opacity:.8}.rfb.spin svg{animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.qa [data-a=newi]{background:rgba(111,192,155,.14);box-shadow:inset 0 0 0 1px rgba(111,192,155,.28)}
+.qa [data-a=newi] .ic{background:rgba(111,192,155,.28);color:#7FD3AB}.qa [data-a=newi] b{color:#8FE0BA}
+.qa [data-a=newe]{background:rgba(229,139,123,.14);box-shadow:inset 0 0 0 1px rgba(229,139,123,.28)}
+.qa [data-a=newe] .ic{background:rgba(229,139,123,.28);color:#F0988A}.qa [data-a=newe] b{color:#F4A89B}
 </style>
 </head>
 <body>
@@ -122,14 +130,14 @@ nav{z-index:7;box-shadow:0 -2px 10px rgba(0,0,0,.06)}nav button{min-width:0;whit
 <header>
   <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="7" fill="none" stroke="var(--acc)" stroke-width="2"/><path d="M8 22V10l4 6 4-6v12M19 10h4a3 3 0 010 6h-4m4 0a3 3 0 010 6h-4V10" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
   <h1>My Bank</h1>
-  <div class="seg" id="cur" style="width:130px"><button data-a="cur" data-v="USD">USD</button><button data-a="cur" data-v="VES">Bs</button></div>
+  <button class="curb" data-a="curt"><span class="cl2">USD</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg></button>
 </header>
 
 <!-- INICIO -->
 <section id="t0">
-  <div class="hh"><div><div class="k" id="gr">Buenos días,</div><div class="gt">My Bank</div></div><div class="seg"><button data-a="cur" data-v="USD">USD</button><button data-a="cur" data-v="VES">Bs</button></div></div>
+  <div class="hh"><div><div class="k" id="gr">Buenos días,</div><div class="gt">My Bank</div></div><button class="curb" data-a="curt"><span class="cl2">USD</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg></button></div>
   <div class="k">Balance total</div>
-  <div class="big" id="bt"></div><button class="lnk" id="rt" data-a="rate" style="padding:0"></button>
+  <div class="big" id="bt"></div><div class="rr"><button class="lnk" id="rt" data-a="rate" style="padding:0"></button><button class="lnk rfb" id="rfb" data-a="rrate" aria-label="Actualizar tasa" title="Actualizar tasa"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 10-2.3 6.3M20 4v7h-7"/></svg></button></div>
   <div class="qa">
     <button data-a="newi"><i class="ic">↙</i><span><small>Ingresos hoy</small><b id="di"></b></span></button>
     <button data-a="newe"><i class="ic">↗</i><span><small>Egresos hoy</small><b id="de"></b></span></button>
@@ -224,7 +232,7 @@ function plabel(){return P==='day'?'Hoy':P==='week'?'Últimos 7 días':P==='mont
 /* Render */
 function theme(){const t=S.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t}
 function render(){theme();document.body.classList.toggle('home',tab===0);$('header').hidden=tab===0;
-  document.querySelectorAll('button[data-a="cur"]').forEach(b=>b.classList.toggle('on',b.dataset.v===S.cur));
+  document.querySelectorAll('.curb').forEach(b=>{const n=S.cur==='USD'?'USD':'Bs',o=S.cur==='USD'?'Bs':'USD';b.firstElementChild.textContent=n;b.setAttribute('aria-label','Moneda: '+n+'. Toca para cambiar a '+o)});
   document.querySelectorAll('#per button').forEach(b=>b.classList.toggle('on',b.dataset.v===P));
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',+b.dataset.v===tab));
   [0,1,2].forEach(i=>$('#t'+i).hidden=i!==tab);
@@ -241,8 +249,17 @@ function render(){theme();document.body.classList.toggle('home',tab===0);$('head
 function tot(c){return S.accounts.filter(a=>a.cur===c).reduce((s,a)=>s+a.open,0)+net(t=>t.cur===c)}
 function totalBal(){const r=S.rate||0,u=tot('USD'),b=tot('VES');
   {const s=r>0?(S.cur==='USD'?fm(u+b/r,'USD'):fm(b+u*r,'VES')):fm(tot(S.cur)),i=s.lastIndexOf(',');$('#bt').innerHTML=s.slice(0,i)+'<span class="dec">'+s.slice(i)+'</span>'}
-  $('#rt').textContent=r>0?(S.rateManual?'Tasa manual':'Tasa BCV')+': 1 $ = '+nf.format(r)+' Bs'+(!S.rateManual&&S.bcvDate?' · '+S.bcvDate.slice(0,10).split('-').reverse().join('/'):'')+' · cambiar':'Pon la tasa del dólar para sumar tus dos monedas'}
-async function loadRate(){try{const d=await (await fetch('/api/tasas')).json(),v=d&&d.bcv&&d.bcv.valor;if(!(v>0))return;S.bcv=v;S.bcvDate=d.bcv.actualizado||'';if(!S.rateManual)S.rate=v;lsave();render()}catch(e){}}
+  $('#rt').textContent=r>0?(S.rateManual?'Manual':'BCV')+' · 1$ = '+nf.format(r)+' Bs'+(!S.rateManual&&S.bcvDate?' · '+S.bcvDate.slice(0,10).split('-').reverse().slice(0,2).join('/'):''):'Poner tasa del dólar';$('#rt').title='Toca para cambiar la tasa'}
+let rateT=0;
+async function loadRate(manual){
+  const b=$('#rfb');if(manual===true&&b)b.classList.add('spin');
+  try{
+    const d=await (await fetch('/api/tasas'+(manual===true?'?fresh='+Date.now():''))).json(),v=d&&d.bcv&&d.bcv.valor;
+    if(!(v>0))throw 0;
+    S.bcv=v;S.bcvDate=d.bcv.actualizado||'';if(!S.rateManual)S.rate=v;lsave();rateT=Date.now();render();
+    if(manual===true)toast(S.rateManual?'BCV hoy: 1$ = '+nf.format(v)+' Bs (tu tasa es manual)':'Tasa actualizada: 1$ = '+nf.format(v)+' Bs')
+  }catch(e){if(manual===true)toast('No se pudo actualizar la tasa')}
+  finally{if(b)b.classList.remove('spin')}}
 const lastT={};
 function countUp(){const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;document.querySelectorAll('#bal2 .cv').forEach(el=>{const c=el.dataset.c,to=+el.dataset.t,from=lastT[c]===undefined?0:lastT[c];lastT[c]=to;if(rm||from===to)return;const t0=performance.now();(function f(n){const p=Math.min(1,(n-t0)/650),e=1-Math.pow(1-p,3);el.textContent=fm(from+(to-from)*e,c);if(p<1)requestAnimationFrame(f)})(t0)})}
 const accName=t=>(S.accounts.find(a=>a.id===t.acc)||{}).name||'';
@@ -326,12 +343,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   if(a==='s')return sheetAct(b.dataset.k,v);
   if(a==='dno'){const f=dncb;dncb=null;$('#ov').hidden=true;if(f)f();return}
   if(a==='login'||a==='signup')return cloudAuth(a);
+  if(a==='rrate'){loadRate(true);return}
   if(a==='lkk'){lockKey(v);return}if(a==='lkbio'){lockBio();return}
   if(a==='pinset'){pinSet();return}if(a==='bioset'){bioSetup();return}if(a==='pinoff'){pinOff();return}
   if(a==='logout'){if(sb)sb.auth.signOut();return}
   if(a==='sync'){cloudPull();return}
   if(a==='dok'){dncb=null;const i=$('#di2'),cb=dcb;$('#ov').hidden=true;if(cb)cb(i?i.value:null);return}
-  if(a==='tab')tab=+v;else if(a==='cur')S.cur=v;else if(a==='per')P=v;
+  if(a==='tab')tab=+v;else if(a==='curt')S.cur=S.cur==='USD'?'VES':'USD';else if(a==='per')P=v;
   else if(a==='mm'){const d=new Date(+M.slice(0,4),+M.slice(5)-1+ +v,1);M=iso(d).slice(0,7)}
   else if(a==='gm'){P='month';M=v}
   else if(a==='newi'||a==='newe'){openSheet(null);sh.type=a==='newi'?'ingreso':'egreso';sh.cat=null;draw();return}else if(a==='more'){tab=2}else if(a==='new')return openSheet(null);else if(a==='open')return openSheet(v);
@@ -481,9 +499,14 @@ function lockInit(){
   document.addEventListener('keydown',e=>{if(!isLocked())return;if(/^\d$/.test(e.key))lockKey(e.key);else if(e.key==='Backspace')lockKey('del')});
   if(lk()){document.documentElement.classList.add('locked');lockPrep()}}
 
-if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
+  if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){ /* en desarrollo no usamos caché: así siempre ves tus cambios */
+    navigator.serviceWorker.getRegistrations().then(r=>r.forEach(x=>x.unregister())).catch(()=>{});
+    if(window.caches)caches.keys().then(k=>k.forEach(n=>caches.delete(n))).catch(()=>{})}
+  else addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}
 cloudInit();lockInit();
 render();loadRate();setInterval(loadRate,300000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-rateT>300000)loadRate()});
 </script>
 </body>
 </html>

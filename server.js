@@ -31,8 +31,8 @@ async function tasaParalelo() {
   } catch { return NULA; }
 }
 let cache = null, cacheT = 0;
-async function tasas() {
-  if (cache && Date.now() - cacheT < 300000) return cache;
+async function tasas(fresh) {
+  if (!fresh && cache && Date.now() - cacheT < 300000) return cache;
   const [bcv, bcvEur, paralelo] = await Promise.all([
     tasaBcv("https://ve.dolarapi.com/v1/dolares"), tasaBcv("https://ve.dolarapi.com/v1/euros"), tasaParalelo()]);
   const r = { bcv, bcvEur, paralelo };
@@ -43,7 +43,7 @@ async function tasas() {
 http.createServer(async (req, res) => {
   if (req.url.split("?")[0] === "/api/tasas") {
     res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });
-    return res.end(JSON.stringify(await tasas()));
+    return res.end(JSON.stringify(await tasas(new URL(req.url, 'http://x').searchParams.has('fresh'))));
   }
   let p = decodeURIComponent(req.url.split('?')[0]);
   if (p === '/') p = '/index.html';
