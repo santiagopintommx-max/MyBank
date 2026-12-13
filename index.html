@@ -81,7 +81,7 @@ header[hidden]{display:none}
 .home .big{font-size:44px}.dec{opacity:.45;font-weight:500;font-size:.62em}
 .qa{display:flex;gap:10px;margin:18px 0 24px}
 .qa button{flex:1;display:flex;align-items:center;gap:10px;min-height:56px;border-radius:28px;background:var(--card);border:0;padding:0 14px 0 8px;text-align:left}
-.qa .ic{width:40px;height:40px;border-radius:50%;background:#2B2F29;display:grid;place-items:center;font-style:normal;font-size:18px}
+.qa .ic svg{display:block}.qa .ic{width:40px;height:40px;border-radius:50%;background:#2B2F29;display:grid;place-items:center;font-style:normal;font-size:18px}
 .qa small{display:block;color:var(--mute);font-size:12px}.qa b{font-size:15px}
 .qa .sq{flex:0 0 56px;padding:0;justify-content:center}
 .sec{margin:4px 0 12px;font-weight:600;font-size:17px}
@@ -123,6 +123,14 @@ nav{z-index:7;box-shadow:0 -2px 10px rgba(0,0,0,.06)}nav button{min-width:0;whit
 .qa [data-a=newi] .ic{background:rgba(111,192,155,.28);color:#7FD3AB}.qa [data-a=newi] b{color:#8FE0BA}
 .qa [data-a=newe]{background:rgba(229,139,123,.14);box-shadow:inset 0 0 0 1px rgba(229,139,123,.28)}
 .qa [data-a=newe] .ic{background:rgba(229,139,123,.28);color:#F0988A}.qa [data-a=newe] b{color:#F4A89B}
+/* Ingresos/Egresos: se adaptan a cada ancho de pantalla */
+.qa button{min-width:0}.qa button>span:last-child{min-width:0;flex:1;overflow:hidden}
+.qa small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.qa b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qa .ic{flex:none}
+@media (max-width:430px){.qa{gap:8px}.qa button{gap:8px;padding:0 10px 0 6px}.qa .ic{width:34px;height:34px}.qa b{font-size:14px}.qa small{font-size:11px}}
+@media (max-width:420px){.qa .sq{display:none}}
+@media (max-width:350px){.qa .ic{display:none}.qa button{padding:0 12px}}
+.cv{font-size:clamp(22px,7.4vw,30px);white-space:nowrap}
 </style>
 </head>
 <body>
@@ -139,8 +147,8 @@ nav{z-index:7;box-shadow:0 -2px 10px rgba(0,0,0,.06)}nav button{min-width:0;whit
   <div class="k">Balance total</div>
   <div class="big" id="bt"></div><div class="rr"><button class="lnk" id="rt" data-a="rate" style="padding:0"></button><button class="lnk rfb" id="rfb" data-a="rrate" aria-label="Actualizar tasa" title="Actualizar tasa"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 10-2.3 6.3M20 4v7h-7"/></svg></button></div>
   <div class="qa">
-    <button data-a="newi"><i class="ic">↙</i><span><small>Ingresos hoy</small><b id="di"></b></span></button>
-    <button data-a="newe"><i class="ic">↗</i><span><small>Egresos hoy</small><b id="de"></b></span></button>
+    <button data-a="newi"><i class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 7L7 17M7 8v9h9"/></svg></i><span><small>Ingresos hoy</small><b id="di"></b></span></button>
+    <button data-a="newe"><i class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></i><span><small>Egresos hoy</small><b id="de"></b></span></button>
     <button class="sq" data-a="more" aria-label="Más opciones"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z"/></svg></button>
   </div>
   <div class="sec"><span>Mis cuentas</span></div>
@@ -215,7 +223,8 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const p2=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
 const today=()=>iso(new Date()),ago=n=>iso(new Date(Date.now()-n*864e5));
 const nf=new Intl.NumberFormat('es-VE',{minimumFractionDigits:2,maximumFractionDigits:2});
-const fm=(n,c)=>(n<0?'−':'')+(( c||S.cur)==='USD'?'$':'Bs ')+nf.format(Math.abs(n));
+const nfi=new Intl.NumberFormat('es-VE',{minimumFractionDigits:0,maximumFractionDigits:0});
+const fm=(n,c)=>{const a=Math.abs(n),w=Math.round(a*100)%100===0;return(n<0&&Math.round(a*100)>0?'−':'')+((c||S.cur)==='USD'?'$':'Bs ')+(w?nfi:nf).format(w?Math.round(a):a)};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>{let s=String(v).trim().replace(/\s/g,'');const c=s.lastIndexOf(','),d=s.lastIndexOf('.');if(c>-1&&d>-1)s=c>d?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'');else if(c>-1)s=s.replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');return parseFloat(s)};
 const sum=(l,t)=>l.filter(x=>x.type===t).reduce((a,x)=>a+x.amount,0);
@@ -248,7 +257,7 @@ function render(){theme();document.body.classList.toggle('home',tab===0);$('head
 
 function tot(c){return S.accounts.filter(a=>a.cur===c).reduce((s,a)=>s+a.open,0)+net(t=>t.cur===c)}
 function totalBal(){const r=S.rate||0,u=tot('USD'),b=tot('VES');
-  {const s=r>0?(S.cur==='USD'?fm(u+b/r,'USD'):fm(b+u*r,'VES')):fm(tot(S.cur)),i=s.lastIndexOf(',');$('#bt').innerHTML=s.slice(0,i)+'<span class="dec">'+s.slice(i)+'</span>'}
+  {const s=r>0?(S.cur==='USD'?fm(u+b/r,'USD'):fm(b+u*r,'VES')):fm(tot(S.cur)),i=s.lastIndexOf(',');$('#bt').innerHTML=i<0?s:s.slice(0,i)+'<span class="dec">'+s.slice(i)+'</span>'}
   $('#rt').textContent=r>0?(S.rateManual?'Manual':'BCV')+' · 1$ = '+nf.format(r)+' Bs'+(!S.rateManual&&S.bcvDate?' · '+S.bcvDate.slice(0,10).split('-').reverse().slice(0,2).join('/'):''):'Poner tasa del dólar';$('#rt').title='Toca para cambiar la tasa'}
 let rateT=0;
 async function loadRate(manual){
@@ -261,7 +270,7 @@ async function loadRate(manual){
   }catch(e){if(manual===true)toast('No se pudo actualizar la tasa')}
   finally{if(b)b.classList.remove('spin')}}
 const lastT={};
-function countUp(){const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;document.querySelectorAll('#bal2 .cv').forEach(el=>{const c=el.dataset.c,to=+el.dataset.t,from=lastT[c]===undefined?0:lastT[c];lastT[c]=to;if(rm||from===to)return;const t0=performance.now();(function f(n){const p=Math.min(1,(n-t0)/650),e=1-Math.pow(1-p,3);el.textContent=fm(from+(to-from)*e,c);if(p<1)requestAnimationFrame(f)})(t0)})}
+function countUp(){const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;document.querySelectorAll('#bal2 .cv').forEach(el=>{const c=el.dataset.c,to=+el.dataset.t,from=lastT[c]===undefined?0:lastT[c];lastT[c]=to;if(rm||from===to)return;const t0=performance.now();(function f(n){const p=Math.min(1,(n-t0)/650),e=1-Math.pow(1-p,3);el.textContent=fm(p<1?Math.round(from+(to-from)*e):to,c);if(p<1)requestAnimationFrame(f)})(t0)})}
 const accName=t=>(S.accounts.find(a=>a.id===t.acc)||{}).name||'';
 const net=f=>S.tx.filter(f).reduce((s,t)=>s+(t.type==='ingreso'?t.amount:-t.amount),0);
 function accs(){const first=!accs.d;accs.d=1;
