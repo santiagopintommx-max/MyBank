@@ -106,6 +106,7 @@ header[hidden]{display:none}
 nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px}
 .fab{left:auto;right:max(16px,calc(50% - 344px));bottom:calc(70px + env(safe-area-inset-bottom));width:58px;height:58px;min-height:58px;padding:0;border-radius:50%;display:grid;place-items:center;background:#C6F07E;border:0;box-shadow:0 6px 16px rgba(0,0,0,.28);z-index:8}
 nav{z-index:7;box-shadow:0 -2px 10px rgba(0,0,0,.06)}nav button{min-width:0;white-space:nowrap}nav button svg{flex:none}
+#reset{position:fixed;inset:0;z-index:35;background:#111310;display:grid;place-items:center;padding:20px;color:#F3F5F0;--card:#1D201C;--ink:#F3F5F0;--mute:#9AA095;--line:#2A2E28;--acc:#C6F07E;--on:#14170F}#reset[hidden]{display:none}
 #auth{position:fixed;inset:0;z-index:30;background:#111310;display:grid;place-items:center;padding:20px;color:#F3F5F0;--card:#1D201C;--ink:#F3F5F0;--mute:#9AA095;--line:#2A2E28;--acc:#C6F07E;--on:#14170F}#auth[hidden]{display:none}
 .ab{width:100%;max-width:380px;display:grid;gap:10px}.ab h1{margin:0;font-size:28px}.ab p{margin:0}
 #t2{max-width:720px;margin:0 auto}.cols{display:block}
@@ -180,7 +181,7 @@ nav{z-index:7;box-shadow:0 -2px 10px rgba(0,0,0,.06)}nav button{min-width:0;whit
 <!-- MÁS: metas, presupuestos, fijos y respaldo (plegables) -->
 <section id="t2" hidden>
 <details id="sec"><summary>Seguridad: PIN y huella</summary><p class="k" id="sec-msg" aria-live="polite"></p><div class="frm"><input id="pin1" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" placeholder="Nuevo PIN (4 a 6 números)" aria-label="Nuevo PIN"><input id="pin2" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" placeholder="Repite el PIN" aria-label="Repite el PIN"><button class="p" data-a="pinset">Guardar PIN</button><button id="bio-on" data-a="bioset">Activar huella / Face ID</button><label class="k" for="lkmin">Pedir PIN</label><select id="lkmin"><option value="0">Cada vez que abra la app</option><option value="1">Tras 1 minuto fuera</option><option value="5">Tras 5 minutos fuera</option><option value="15">Tras 15 minutos fuera</option></select><button id="pin-off" data-a="pinoff">Quitar bloqueo</button></div></details>
-<details id="acct" hidden><summary>Cuenta y sincronización</summary><p class="k" id="am" aria-live="polite"></p><div class="frm"><button data-a="sync">Sincronizar ahora</button><button data-a="logout">Cerrar sesión</button></div></details>
+<details id="acct" hidden><summary>Cuenta y sincronización</summary><p class="k" id="am" aria-live="polite"></p><div class="frm"><button data-a="sync">Sincronizar ahora</button><button data-a="chpass">Cambiar contraseña</button><button data-a="logout">Cerrar sesión</button></div></details>
 <details><summary>Metas de ahorro</summary>
   <form id="gf" class="frm"><input id="gn" placeholder="Nombre de la meta" required maxlength="40"><div class="frm g2" style="margin:0"><input id="gt" inputmode="decimal" placeholder="Monto objetivo" required><input id="gd" type="date" aria-label="Fecha límite (opcional)"></div><button class="p">Crear meta en <span class="cn"></span></button></form>
   <div id="gl"></div>
@@ -206,7 +207,8 @@ nav{z-index:7;box-shadow:0 -2px 10px rgba(0,0,0,.06)}nav button{min-width:0;whit
 <button class="fab p" data-a="new" aria-label="Nuevo movimiento"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#14170F" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <nav><div><button data-a="tab" data-v="0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9H4z"/></svg>Inicio</button><button data-a="tab" data-v="1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h14"/></svg>Movimientos</button><button data-a="tab" data-v="2"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z"/></svg>Más</button></div></nav>
 <div class="ov" id="ov" hidden><div class="sh" id="sh" role="dialog" aria-modal="true" aria-label="Movimiento"></div></div>
-<div id="auth" hidden><div class="ab"><h1>My Bank</h1><p class="k">Entra con tu correo para ver tus datos en todos tus dispositivos.</p><input id="auth-email" type="email" autocomplete="username" placeholder="Correo" aria-label="Correo"><input id="auth-pass" type="password" autocomplete="current-password" placeholder="Contraseña (mínimo 6)" aria-label="Contraseña"><p class="k" id="aer" aria-live="polite" style="min-height:22px;font-weight:600"></p><div class="act"><button class="p" data-a="login">Entrar</button><button data-a="signup">Crear cuenta</button></div></div></div>
+<div id="auth" hidden><div class="ab"><h1>My Bank</h1><p class="k">Entra con tu correo para ver tus datos en todos tus dispositivos.</p><input id="auth-email" type="email" autocomplete="username" placeholder="Correo" aria-label="Correo"><input id="auth-pass" type="password" autocomplete="current-password" placeholder="Contraseña (mínimo 6)" aria-label="Contraseña"><p class="k" id="aer" aria-live="polite" style="min-height:22px;font-weight:600"></p><div class="act"><button class="p" data-a="login">Entrar</button><button data-a="signup">Crear cuenta</button></div><button class="lnk" data-a="forgot" style="justify-self:start;padding:0">Olvidé mi contraseña</button></div></div>
+<div id="reset" hidden><div class="ab"><h1>Nueva contraseña</h1><p class="k">Escribe la contraseña nueva para tu cuenta (8 o más caracteres).</p><input id="np1" type="password" autocomplete="new-password" placeholder="Contraseña nueva" aria-label="Contraseña nueva"><input id="np2" type="password" autocomplete="new-password" placeholder="Repite la contraseña" aria-label="Repite la contraseña"><p class="k" id="np-msg" aria-live="polite" style="min-height:22px;font-weight:600"></p><div class="act"><button class="p" data-a="npsave">Guardar</button><button data-a="npx">Cancelar</button></div></div></div>
 <div id="lock"><div class="lkw"><h1 style="margin:0">My Bank</h1><div class="k">Escribe tu PIN</div><div id="lkd"></div><div class="k" id="lkm" aria-live="polite" style="min-height:22px"></div><div class="pad"><button data-a="lkk" data-v="1">1</button><button data-a="lkk" data-v="2">2</button><button data-a="lkk" data-v="3">3</button><button data-a="lkk" data-v="4">4</button><button data-a="lkk" data-v="5">5</button><button data-a="lkk" data-v="6">6</button><button data-a="lkk" data-v="7">7</button><button data-a="lkk" data-v="8">8</button><button data-a="lkk" data-v="9">9</button><button id="lkb" data-a="lkbio" aria-label="Usar huella" style="font-size:15px">Huella</button><button data-a="lkk" data-v="0">0</button><button data-a="lkk" data-v="del" aria-label="Borrar">⌫</button></div></div></div>
 <div id="toast" role="status"></div>
 
@@ -352,6 +354,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   if(a==='dno'){const f=dncb;dncb=null;$('#ov').hidden=true;if(f)f();return}
   if(a==='login'||a==='signup')return cloudAuth(a);
   if(a==='rrate'){loadRate(true);return}
+  if(a==='forgot'){cloudForgot();return}if(a==='npsave'){cloudNewPass();return}
+  if(a==='npx'){$('#reset').hidden=true;return}if(a==='chpass'){$('#np-msg').textContent='';$('#reset').hidden=false;return}
   if(a==='lkk'){lockKey(v);return}if(a==='lkbio'){lockBio();return}
   if(a==='pinset'){pinSet();return}if(a==='bioset'){bioSetup();return}if(a==='pinoff'){pinOff();return}
   if(a==='logout'){if(sb)sb.auth.signOut();return}
@@ -391,11 +395,31 @@ function cloudInit(){
   if(!cloudOn())return;
   try{sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}})}catch(e){sb=null;return}
   $('#acct').hidden=false;
-  sb.auth.onAuthStateChange((ev,ses)=>{setTimeout(()=>{user=ses?ses.user:null;authUI();if(user)cloudPull()},0)});
+  sb.auth.onAuthStateChange((ev,ses)=>{setTimeout(()=>{user=ses?ses.user:null;authUI();if(ev==='PASSWORD_RECOVERY')$('#reset').hidden=false;if(user)cloudPull()},0)});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)cloudPull()});
   addEventListener('online',()=>cloudPull());
   $('#auth-pass').addEventListener('keydown',e=>{if(e.key==='Enter')cloudAuth('login')});
 }
+async function cloudForgot(){
+  const e=$('#auth-email').value.trim(),er=$('#aer');
+  if(!sb)return;
+  if(!e){er.textContent='Escribe tu correo arriba y vuelve a pulsar «Olvidé mi contraseña».';return}
+  er.textContent='Enviando…';
+  try{
+    const {error}=await sb.auth.resetPasswordForEmail(e,{redirectTo:location.origin+'/'});
+    er.textContent=error?error.message:'Listo. Si ese correo tiene cuenta, te llegará un enlace para crear una contraseña nueva (revisa también el spam).'
+  }catch(x){er.textContent='No se pudo conectar. Revisa tu internet.'}}
+async function cloudNewPass(){
+  const a=$('#np1').value,b=$('#np2').value,er=$('#np-msg');
+  if(!sb)return;
+  if(a.length<8){er.textContent='Usa 8 o más caracteres.';return}
+  if(a!==b){er.textContent='Las dos contraseñas no coinciden.';return}
+  er.textContent='Guardando…';
+  try{
+    const {error}=await sb.auth.updateUser({password:a});
+    if(error){er.textContent=error.message;return}
+    $('#np1').value='';$('#np2').value='';er.textContent='';$('#reset').hidden=true;toast('Contraseña actualizada')
+  }catch(x){er.textContent='No se pudo conectar. Revisa tu internet.'}}
 async function cloudAuth(m){
   const er=$('#aer');if(!sb){er.textContent='La conexión con la nube no está lista. Recarga la página.';return}
   const e=$('#auth-email').value.trim(),p=$('#auth-pass').value;
