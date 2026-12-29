@@ -903,8 +903,13 @@ function accPage(){
         (last.length?last.map(t=>`<button class="mv" data-a="open" data-v="${esc(t.id)}"><span>${esc(t.note||t.cat)}<small class="k" style="display:block">${esc(t.cat)} · ${t.date.slice(8)}/${t.date.slice(5,7)}</small></span>${mvB(t,a,mny)}</button>`).join(''):'<div class="k" style="padding-top:8px">Sin movimientos todavía.</div>')+'</div>'}
     return`<div class="ar"><div class="arh" data-a="aexp" data-v="${esc(a.id)}" role="button" tabindex="0">${logoImg(a.name)?`<span class="aic${lgc(a.name)}">${logoImg(a.name)}</span>`:`<span class="aic" style="background:${col(a)}26;color:${col(a)}">${esc(a.name.slice(0,1).toUpperCase())}</span>`}<span class="ain"><b>${esc(a.name)}</b><small class="chp">${a.tag?esc(a.tag):a.cur==='USD'?'USD':'Bs'}</small><span class="k" style="display:block">${mny(b,a.cur)}${eq}</span></span><button class="star${a.fav?' on':''}" data-a="afav" data-v="${esc(a.id)}" aria-label="Marcar favorita">★</button></div>${ax}</div>`}).join('');
   const sl='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>';
-  $('#t3').innerHTML=`<div class="ph3"><h1 class="pgt">Cuentas</h1><button class="ib" data-a="manage" aria-label="Administrar cuentas">${sl}</button></div>
-  <div class="stk cu">${stackHtml(['USD','VES'],{plus:1,eq:1,sel:accTab})}</div>`}
+  const pl='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',bk='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+  if(accTab==='ALL')$('#t3').innerHTML=`<div class="ph3"><h1 class="pgt">Cuentas</h1><button class="ib" data-a="manage" aria-label="Administrar cuentas">${sl}</button></div>
+  <div class="stk cu">${stackHtml(['USD','VES'],{plus:1,eq:1,sel:accTab})}</div>`;
+  else $('#t3').innerHTML=`<div class="ph3"><button class="ib" data-a="atab" data-v="ALL" aria-label="Volver a Cuentas">${bk}</button><h1 class="pgt">${accTab==='USD'?'Dólares':'Bolívares'}</h1><button class="ib" data-a="new" aria-label="Crear cuenta">${pl}</button></div>
+  <div class="stk">${stackHtml([accTab],{eq:1})}</div>
+  <div class="lh"><h2>${accTab==='USD'?'Cuentas en dólares':'Cuentas en bolívares'}</h2></div>
+  <div class="ars">${rows||'<div class="k" style="padding:16px 0">No hay cuentas en esta moneda.</div>'}</div>`}
 addEventListener('popstate',()=>{if(tab===3){tab=0;render();scrollTo(0,0)}});
 
 $('#accf').onsubmit=e=>{e.preventDefault();const r=accAdd($('#acn').value,$('#acc-cur').value,$('#aco').value);
